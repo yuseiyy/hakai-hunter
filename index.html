@@ -133,6 +133,7 @@ body.demon .sk{border-color:#a040ff}
 .fd.skf{color:#ffe2a0;text-shadow:0 0 10px #ff8a00,0 0 20px #ff5000,0 2px 3px #000;font-size:24px}
 #bUlt{width:56px;height:56px;right:44px;bottom:284px;font-size:13px;border-color:#ff5a3a;color:#ffd0c0}
 @media (max-height:440px){#bUlt{right:268px;bottom:26px;width:60px;height:60px}#bJudge{right:262px;bottom:100px;width:60px;height:60px}#bDemon{right:262px;bottom:172px}}
+body.nowp #weapon{display:none!important}
 #bUlt.ready{background:rgba(255,70,30,.65);color:#fff;animation:pulse 1s infinite}
 #uFill{height:100%;width:0;background:linear-gradient(#ffb0a0,#e0301a)}
 #uFill.full{background:linear-gradient(#fff0a0,#ff4a1a);animation:pulse .8s infinite}
@@ -231,6 +232,7 @@ body.demon .sk{border-color:#a040ff}
       <div class="srow"><label for="sShake">画面の揺れ</label><input type="range" id="sShake" min="0" max="150" step="5"><span class="v" id="vShake"></span></div>
       <div class="srow"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="150" step="5"><span class="v" id="vVol"></span></div>
       <div class="srow"><label for="sDn">ダメージ数字</label><input type="checkbox" id="sDn" style="width:22px;height:22px;accent-color:#ffb030"><span class="note" style="margin:0">ボスと大ダメージのみ表示</span></div>
+      <div class="srow"><label for="sWp">武器・技パネル</label><input type="checkbox" id="sWp" style="width:22px;height:22px;accent-color:#ffb030"><span class="note" style="margin:0">左の武器名・技の表示（オフで非表示）</span></div>
       <div class="note">設定はこの端末だけに保存されます。</div>
       <div class="acts"><button class="btn alt" id="setBack">← 戻る</button><button class="btn alt" id="layBtn">ボタン配置を編集（スマホ）</button></div></div>
     <div id="shopPane" class="hidden"><div class="wallet" id="wallet"></div><div class="tabs" id="shopTabs"></div><div class="sgrid" id="shopGrid"></div>
@@ -265,7 +267,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scal
 let _lastTE=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-_lastTE<400&&!(e.target.closest&&e.target.closest('button,a,input,select,textarea,label,.btn,.card,.sitem')))e.preventDefault();_lastTE=n;},{passive:false});
 document.getElementById('rotBtn').onclick=goLandscape;document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const CFG_KEY='hakai_hunter_cfg_v1';
-const CFG=Object.assign({q:isTouch?1:2,bloom:1,fx:1,shake:1,vol:1,dn:true,lay:{}},(()=>{try{return JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){return {};}})());
+const CFG=Object.assign({q:isTouch?1:2,bloom:1,fx:1,shake:1,vol:1,dn:true,wp:true,lay:{}},(()=>{try{return JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){return {};}})());
 const QP=[{pr:isTouch?.85:1,sh:false,bk:.45,fx:.55,cull:.65},{pr:isTouch?1.25:1.5,sh:true,bk:isTouch?.6:.8,fx:isTouch?.8:1,cull:isTouch?.85:1},{pr:isTouch?1.75:2,sh:true,bk:1,fx:1,cull:1}];
 let FXK=CFG.fx*QP[CFG.q].fx;
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){}}
@@ -2385,14 +2387,14 @@ function updOverlay(dt){
     n.el.style.transform=`translate(${(_pv.x*.5+.5)*innerWidth}px,${(-_pv.y*.5+.5)*innerHeight}px) translate(-50%,-50%) scale(${sc})`;}
   const ret=$('lockRet');if(LOCK&&state.running&&!state.paused){_pv.set(LOCK.pos.x,LOCK.pos.y+LOCK.h*.55,LOCK.pos.z).project(camera);if(_pv.z<1){ret.classList.remove('hidden');ret.style.left=((_pv.x*.5+.5)*innerWidth)+'px';ret.style.top=((-_pv.y*.5+.5)*innerHeight)+'px';ret.style.borderColor=LOCK.boss?'#ffb020':'#ff4a4a';}else ret.classList.add('hidden');}else ret.classList.add('hidden');}
 // ---- settings ----
-function applyCfg(full){FXK=CFG.fx*QP[CFG.q].fx;bloom.strength=.8*CFG.bloom;if(AC.master)AC.master.gain.value=.5*CFG.vol;
+function applyCfg(full){document.body.classList.toggle('nowp',CFG.wp===false);FXK=CFG.fx*QP[CFG.q].fx;bloom.strength=.8*CFG.bloom;if(AC.master)AC.master.gain.value=.5*CFG.vol;
   if(full){const q=QP[CFG.q];sun.castShadow=q.sh;const pr=Math.min(devicePixelRatio,q.pr);renderer.setPixelRatio(pr);composer.setPixelRatio(pr);fitCam();}}
 function renderSet(){
   document.querySelectorAll('#setPane .qb').forEach(b=>b.classList.toggle('on',+b.dataset.q===CFG.q));
   for(const [id,k] of [['Bloom','bloom'],['Fx','fx'],['Shake','shake'],['Vol','vol']]){$('s'+id).value=Math.round(CFG[k]*100);$('v'+id).textContent=Math.round(CFG[k]*100)+'%';}
-  $('sDn').checked=!!CFG.dn;}
+  $('sDn').checked=!!CFG.dn;$('sWp').checked=CFG.wp!==false;}
 for(const [id,k] of [['Bloom','bloom'],['Fx','fx'],['Shake','shake'],['Vol','vol']])$('s'+id).addEventListener('input',e=>{CFG[k]=e.target.value/100;$('v'+id).textContent=e.target.value+'%';applyCfg(false);saveCfg();if(k==='vol'){initAudio();sfx.heal();}});
-$('sDn').addEventListener('change',e=>{CFG.dn=e.target.checked;saveCfg();});
+$('sDn').addEventListener('change',e=>{CFG.dn=e.target.checked;saveCfg();});$('sWp').addEventListener('change',e=>{CFG.wp=e.target.checked;saveCfg();applyCfg(false);});
 document.querySelectorAll('#setPane .qb').forEach(b=>b.onclick=()=>{CFG.q=+b.dataset.q;saveCfg();applyCfg(true);renderSet();});
 function openSet(){$('mainPane').classList.add('hidden');$('setPane').classList.remove('hidden');$('goBtn').parentElement.classList.add('hidden');renderSet();}
 function closeSet(){$('setPane').classList.add('hidden');$('mainPane').classList.remove('hidden');$('goBtn').parentElement.classList.remove('hidden');}
