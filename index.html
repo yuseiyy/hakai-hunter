@@ -132,6 +132,7 @@ body.demon .sk{border-color:#a040ff}
 #aimMsg{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:14px;color:var(--gold2);background:rgba(30,20,0,.7);border:1px solid var(--gold);padding:8px 14px;border-radius:6px;animation:pulse 1.2s infinite}
 .fd.skf{color:#ffe2a0;text-shadow:0 0 10px #ff8a00,0 0 20px #ff5000,0 2px 3px #000;font-size:24px}
 #bUlt{width:56px;height:56px;right:44px;bottom:284px;font-size:13px;border-color:#ff5a3a;color:#ffd0c0}
+@media (max-height:440px){#bUlt{right:268px;bottom:26px;width:60px;height:60px}#bJudge{right:262px;bottom:100px;width:60px;height:60px}#bDemon{right:262px;bottom:172px}}
 #bUlt.ready{background:rgba(255,70,30,.65);color:#fff;animation:pulse 1s infinite}
 #uFill{height:100%;width:0;background:linear-gradient(#ffb0a0,#e0301a)}
 #uFill.full{background:linear-gradient(#fff0a0,#ff4a1a);animation:pulse .8s infinite}
@@ -1320,7 +1321,7 @@ tl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=e.clientX-
   else if(e.pointerId===look.id){if(UA&&UA.cur){UA.cur.x+=(e.clientX-look.x)*.35;UA.cur.z+=(e.clientY-look.y)*.35;look.x=e.clientX;look.y=e.clientY;return;}if(!LOCK)cam.yaw-=(e.clientX-look.x)*.006;if(aiming)aiming.dist=clamp(aiming.dist-(e.clientY-look.y)*.3,8,140);else cam.pitch+=(e.clientY-look.y)*.005;look.x=e.clientX;look.y=e.clientY;}});
 const endTouch=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joyBase').classList.add('hidden');$('joyKnob').style.transform='';}if(e.pointerId===look.id)look.id=null;};
 tl.addEventListener('pointerup',endTouch);tl.addEventListener('pointercancel',endTouch);
-function tbtn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{if(LAYEDIT)return;e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);el.classList.add('on');initAudio();down();});
+function tbtn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{if(LAYEDIT)return;e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('on');initAudio();down();});
   const u=e=>{if(LAYEDIT)return;el.classList.remove('on');up&&up();};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);}
 tbtn('bAtk',atkDown,atkUp);tbtn('bRoll',()=>{input.roll=true;touchRoll=true;},()=>{touchRoll=false;});tbtn('bDemon',sixTap);tbtn('bJump',()=>{input.jump=true;touchJump=true;},()=>{touchJump=false;});tbtn('bJudge',()=>input.judge=true);tbtn('bSwap',()=>input.swap=true);tbtn('bSk1',()=>input.sk1=true);tbtn('bSk2',()=>input.sk2=true);tbtn('bLock',()=>toggleLock());tbtn('bUlt',()=>input.ult=true);
 
