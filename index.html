@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>破壊ノ狩人</title>
 <meta name="claude:search" content="3D三人称アクションゲーム。大剣・ハンマー・レーザー砲を選び、ファンタジーの村と現代都市が混ざった町を好きなだけ破壊する。反撃してくる守衛ロボットを倒し、ゲージを溜めて空から巨大な剣を落とす必殺技『神の裁き』を放つ。PCとスマホ両対応の破壊系ハンティングアクション。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +80,12 @@ body.demon .sk{border-color:#a040ff}
 .btn.alt{background:transparent;color:var(--gold);font-size:16px}
 .btn:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #touch{position:fixed;inset:0}
+#touch,#touch *,canvas,#hud,#hud *{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:#0d0b0a;color:#ffd76a;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:20px;touch-action:none}
+#rot .ph{font-size:64px;animation:rotph 1.6s ease-in-out infinite}
+@keyframes rotph{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 #joyBase{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);pointer-events:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,220,140,.6)}
 .tb{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,14,10,.55);color:#fff;font-family:"Dela Gothic One",sans-serif;font-size:14px;display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -156,6 +163,7 @@ body.demon .sk{border-color:#a040ff}
 </style>
 </head>
 <body>
+<div id="rot"><div class="ph">📱</div><div>スマホを<b>横向き</b>にしてね</div><div style="font-size:13px;color:#c8b89a">画面が回らないときは、本体の「画面の向きのロック」を解除してください</div><button id="rotBtn" style="margin-top:8px;padding:12px 22px;font-size:17px;border-radius:12px;border:2px solid #ffd76a;background:#3a2a14;color:#ffd76a">横画面にする（全画面）</button></div>
 <div id="hud" class="hidden">
   <div id="tl">
     <div class="bar"><div class="lbl">体力</div><div class="track"><div id="hpFill"></div></div></div>
@@ -250,6 +258,11 @@ function rng(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|s
 const R=(a,b)=>a+(b-a)*rng();
 const pick=a=>a[Math.floor(rng()*a.length)];
 const isTouch=matchMedia('(pointer: coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
+function goLandscape(){if(!isTouch)return;try{const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(e){}};if(rf&&!(document.fullscreenElement||document.webkitFullscreenElement)){const pr=rf.call(d,{navigationUI:'hide'});if(pr&&pr.then)pr.then(lock).catch(lock);else lock();}else lock();}catch(e){}}
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault();},{passive:false});
+let _lastTE=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-_lastTE<400&&!(e.target.closest&&e.target.closest('button,a,input,select,textarea,label,.btn,.card,.sitem')))e.preventDefault();_lastTE=n;},{passive:false});
+document.getElementById('rotBtn').onclick=goLandscape;document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const CFG_KEY='hakai_hunter_cfg_v1';
 const CFG=Object.assign({q:isTouch?1:2,bloom:1,fx:1,shake:1,vol:1,dn:true,lay:{}},(()=>{try{return JSON.parse(localStorage.getItem(CFG_KEY))||{};}catch(e){return {};}})());
 const QP=[{pr:isTouch?.85:1,sh:false,bk:.45,fx:.55,cull:.65},{pr:isTouch?1.25:1.5,sh:true,bk:isTouch?.6:.8,fx:isTouch?.8:1,cull:isTouch?.85:1},{pr:isTouch?1.75:2,sh:true,bk:1,fx:1,cull:1}];
@@ -2777,7 +2790,7 @@ renderCards();
 function openMenu(pause){state.paused=true;persist();flushSave(99);atkUp();stopBeam();endAim(false);sfx.jetOff();$('menu').classList.remove('hidden');$('goBtn').textContent=pause?'再開':'出撃！';$('rebuildBtn').classList.toggle('hidden',!pause);$('rebuildBtn').textContent=AREA?'エリアを再建':'町を再建';$('menuSub').textContent=pause?`ここまでの戦果：破壊 ${stats.destroyed}棟 / 守衛ロボ ${stats.kills}体 / スコア ${stats.score.toLocaleString()}`:'討伐対象：この町ぜんぶ。武器を選んで出撃せよ。';selW=P.weapon;renderCards();}
 function closeMenu(){closeShop();applySave();$('menu').classList.add('hidden');state.paused=false;state.running=true;$('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');endGiga();P.action=null;P.charging=null;setWeapon(selW);initAudio();requestLock();}
 function togglePause(){if(state.paused)closeMenu();else openMenu(true);}
-$('goBtn').onclick=closeMenu;$('shopBtn').onclick=()=>openShop();$('shopBack').onclick=closeShop;
+$('goBtn').onclick=()=>{goLandscape();closeMenu();};$('shopBtn').onclick=()=>openShop();$('shopBack').onclick=closeShop;
 $('rebuildBtn').onclick=()=>{for(const r of robots)scene.remove(r.g);robots.length=0;for(const b of bullets)scene.remove(b.m);bullets.length=0;for(const h of hearts)scene.remove(h.g);hearts.length=0;for(const c of clones)scene.remove(c.g);clones.length=0;for(const q of golems)scene.remove(q.g);golems.length=0;if(typeof clearBossFx==='function')clearBossFx();generateWorld(AREA);P.pos.set(AREA_SPAWN[AREA][0],0,AREA_SPAWN[AREA][1]);feed('エリアが再建された…また壊そう','big');closeMenu();};
 $('menuBtn').onclick=e=>{e.stopPropagation();openMenu(true);};
 $('menuBtn').addEventListener('pointerdown',e=>e.stopPropagation());
