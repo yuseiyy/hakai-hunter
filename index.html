@@ -2894,7 +2894,7 @@ function updateRidePlayer(dt){const R_=RIDE;R_.t+=dt;P.inv=Math.max(0,P.inv-dt);
   R_.shotT-=dt;if(att&&R_.shotT<=0){R_.shotT=.15;rideShot();}
   if(input.sk1)useSkill(0);if(input.sk2)useSkill(1);
   ridePose(dt,moving);}
-function ridePose(dt,moving){const S=RIDE.S,bob=Math.sin(RIDE.t*(moving?9:2.5))*.18;const seat=P.pos.y+(-RIDE.bot+RIDE.top*.85)*S*.5+S*.35+bob;
+function ridePose(dt,moving){const S=RIDE.S,bob=Math.sin(RIDE.t*(moving?9:2.5))*.18;const seat=P.pos.y+(-RIDE.bot)*S*.5+S*.35+bob+RIDE.top*S*(pet.i===2||pet.i===6?.43:.92);
   pm.root.position.set(P.pos.x-Math.sin(P.face)*S*.2,seat-.35,P.pos.z-Math.cos(P.face)*S*.2);pm.root.rotation.y=P.face;pm.root.visible=P.inv>0&&P.hurtT<.6?Math.floor(P.inv*12)%2===0:true;
   pm.body.rotation.set(0,0,0);pm.body.position.y=1;pm.torso.rotation.y=0;pm.torso.rotation.x=lerp(pm.torso.rotation.x,moving?.4:.2,Math.min(1,dt*6));
   pm.legL.rotation.x=-1.35;pm.legR.rotation.x=-1.35;pm.legL.rotation.z=-.55;pm.legR.rotation.z=.55;
